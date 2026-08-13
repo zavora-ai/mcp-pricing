@@ -485,7 +485,7 @@ No API keys needed. FX rates use the free open.er-api.com service. All other fun
 ```toml
 server_id = "mcp_pricing"
 display_name = "Pricing Engine"
-version = "2.0.0"
+version = "2.2.0"
 domain = "pricing"
 risk_level = "medium"
 writes_allowed = "gated"
