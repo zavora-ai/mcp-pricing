@@ -4,6 +4,7 @@
 name = "mcp-pricing"
 version = "2.1.0"
 edition = "2024"
+rust-version = "1.94.1"
 description = "Enterprise pricing engine MCP server — CEL rule engine, price waterfall, catalog, segments, promotions, quotes, market intel, audit (35+ tools)"
 license = "Apache-2.0"
 repository = "https://github.com/zavora-ai/mcp-pricing"
@@ -11,7 +12,7 @@ keywords = ["mcp", "pricing", "billing", "rules-engine", "cel"]
 categories = ["api-bindings"]
 
 [dependencies]
-adk-mcp-sdk = "0.1"
+adk-mcp-sdk = { version = "0.2.0", git = "https://github.com/zavora-ai/adk-mcp-sdk.git", rev = "4dac4301441a8a51a042fd66cc1798f0ec3e3f55" }
 rmcp = { version = "3.1.2", features = ["server", "transport-io", "macros"] }
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }

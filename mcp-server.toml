@@ -1,158 +1,193 @@
 server_id = "mcp_pricing"
-display_name = "Pricing Engine"
+display_name = "Pricing"
 version = "2.1.0"
 domain = "pricing"
-sdk_version = "0.1.0"
+sdk_version = "0.2.0"
 risk_level = "medium"
 writes_allowed = "gated"
 transports = ["stdio"]
 credentials = []
-governance_gates = ["audit_all_changes"]
+governance_gates = ["audit_all_changes", "mrtr_approval"]
 environments = ["development", "staging", "production"]
 
 [[tools]]
 name = "price_calculate"
-description = "Calculate price through full waterfall with CEL rules"
+description = "Calculate price through the full waterfall: list → segment → promotions → rules → floor/ceiling → tax. Set explain=true for step-by-step breakdown."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "rules_validate"
-description = "Validate a CEL expression"
+description = "Validate a CEL expression without executing it. Returns parse errors if invalid."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "catalog_upsert"
-description = "Add/update product in catalog"
+description = "Add or update a product in the catalog with SKU, name, category, list price, and cost."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "catalog_get"
-description = "Get product by SKU"
+description = "Get product details and current pricing info by SKU."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "catalog_list"
-description = "List all products"
+description = "List all products in the catalog."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "rules_create"
-description = "Create pricing rule with CEL condition"
+description = "Create a pricing rule with a CEL condition and actions. Actions: set_price, pct_discount, absolute_discount, markup_pct, set_floor, set_ceiling, multiply_price."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "rules_list"
-description = "List all pricing rules"
+description = "List all pricing rules (optionally filter by active only)."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "rules_activate"
-description = "Activate a pricing rule"
+description = "Activate a pricing rule by ID."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "rules_deactivate"
-description = "Deactivate a pricing rule"
+description = "Deactivate a pricing rule by ID."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
+name = "rules_update"
+description = "Update a pricing rule (creates a new version, preserving history). Only provided fields are changed."
+risk_class = "internal_write"
+requires_approval = false
+credential_bindings = []
+
+[[tools]]
+name = "rules_history"
+description = "Get version history of a rule (all past versions with diffs and reasons)."
+risk_class = "read_only"
+requires_approval = false
+credential_bindings = []
+
+[[tools]]
+name = "rules_schedule"
+description = "Schedule a rule to activate/deactivate at specific times. Set schedule_from and/or schedule_until (ISO datetime)."
+risk_class = "internal_write"
+requires_approval = false
+credential_bindings = []
+
+[[tools]]
+name = "rules_conflicts"
+description = "Detect conflicting rules — rules with overlapping conditions at the same priority that could produce ambiguous results."
+risk_class = "read_only"
+requires_approval = false
+credential_bindings = []
+
+[[tools]]
+name = "rules_test"
+description = "Dry-run a rule against test cases without affecting live pricing. Returns pass/fail for each case."
+risk_class = "read_only"
+requires_approval = false
+credential_bindings = []
+
+[[tools]]
 name = "segments_create"
-description = "Create customer segment"
+description = "Create a customer segment with a CEL condition and default discount."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "segments_list"
-description = "List customer segments"
+description = "List all customer segments."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "promotions_create"
-description = "Create promotion"
+description = "Create a promotion (coupon, volume tier, BOGO, flash sale, loyalty). Supports CEL conditions and stacking."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "promotions_list"
-description = "List promotions"
+description = "List all promotions."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "promotions_apply"
-description = "Apply promotion code to SKU"
+description = "Apply a promotion code to a SKU and get the discounted price."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "quotes_create"
-description = "Create a price quote"
+description = "Create a quote for a customer. Prices are locked at calculation time."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "quotes_get"
-description = "Get quote by ID"
+description = "Get a quote by ID."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "quotes_approve"
-description = "Approve a quote"
+description = "Approve a quote (changes status to approved)."
 risk_class = "internal_write"
 requires_approval = true
 credential_bindings = []
 
 [[tools]]
 name = "market_fx_convert"
-description = "Convert currency (170+ currencies)"
+description = "Convert currency using live exchange rates (170+ currencies). Free, no API key."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "market_fx_rates"
-description = "Get live FX rates"
+description = "Get live FX rates for multiple target currencies from a base currency."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "market_tax"
-description = "Calculate tax by country"
+description = "Calculate tax (VAT/GST/sales tax) for an amount by country. Covers 50+ countries."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "audit_log"
-description = "Query audit trail"
+description = "Query the audit log. Filter by entity_type (rule, product, quote, promotion) and entity_id."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []

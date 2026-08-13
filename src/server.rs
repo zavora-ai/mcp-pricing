@@ -248,7 +248,7 @@ impl PricingServer {
     }
 }
 
-#[tool_router(server_handler)]
+#[tool_router]
 impl PricingServer {
     // === Price Calculation ===
 
@@ -717,4 +717,11 @@ fn get_tax_rate(country: &str, state: Option<&str>) -> f64 {
         "CN" => 13.0, "BR" => 17.0, "MX" => 16.0, "AE" | "SA" => 5.0, "CA" => 5.0,
         _ => 0.0,
     }
+}
+
+adk_mcp_sdk::mcp_2026_server! {
+    server: PricingServer,
+    task_tools: ["market_fx_convert"],
+    approval_tools: ["quotes_approve"],
+    cache_ttl_ms: 60_000,
 }
